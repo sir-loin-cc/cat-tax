@@ -1,0 +1,7 @@
+node_modules/
+uploads/*
+!uploads/.gitkeep
+cat-tax.db
+cat-tax.db-*
+bun.lockb
+.env

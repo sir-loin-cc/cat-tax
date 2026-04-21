@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Cat Tax</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: "Times New Roman", Times, serif; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  input[type=file] { display: none; }
+</style>
+</head>
+<body class="bg-white text-black">
+<section class="min-h-screen flex flex-col justify-between px-8 py-10 max-w-3xl mx-auto">
+  <header class="flex items-baseline justify-between">
+    <div class="mono text-xs tracking-widest uppercase">cat-tax / v0</div>
+    <div class="mono text-xs tracking-widest uppercase" id="count"></div>
+  </header>
+
+  <main class="my-16">
+    <h1 class="text-7xl md:text-9xl leading-none tracking-tight mb-8">Cat<br/>Tax.</h1>
+    <p class="text-2xl leading-snug max-w-xl mb-12">
+      To view the cats of others, you must first post your own.
+      One photo. One caption. No account.
+    </p>
+
+    <form id="pay-form" action="/pay" method="post" enctype="multipart/form-data"
+          class="max-w-xl space-y-6 border-t border-black pt-8">
+      <div class="grid grid-cols-[120px_1fr] gap-4 items-baseline border-b border-black pb-4">
+        <label for="photo" class="mono text-xs tracking-widest uppercase">Photo</label>
+        <label for="photo" class="cursor-pointer">
+          <span id="photo-label" class="text-stone-500 text-sm underline underline-offset-4 hover:text-black">click to select file (jpg, png, webp — ≤ 8 MB)</span>
+        </label>
+        <input id="photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required />
+      </div>
+      <div class="grid grid-cols-[120px_1fr] gap-4 items-baseline border-b border-black pb-4">
+        <label for="caption" class="mono text-xs tracking-widest uppercase">Caption</label>
+        <input id="caption" name="caption" type="text" maxlength="120" required
+               class="w-full bg-transparent border-0 focus:outline-none text-lg"
+               placeholder="one line, ideally funny" />
+      </div>
+      <div class="pt-4 flex items-center gap-6">
+        <button type="submit" id="submit-btn"
+                class="mono text-xs tracking-widest uppercase underline underline-offset-8 hover:no-underline disabled:opacity-40 disabled:no-underline">
+          → submit &nbsp; pay the tax
+        </button>
+        <span id="error" class="mono text-xs text-red-600"></span>
+      </div>
+    </form>
+  </main>
+
+  <footer class="mono text-xs tracking-widest uppercase text-stone-500 flex justify-between">
+    <span>no login required</span>
+    <span id="cookie-state">cookie: paid=false</span>
+  </footer>
+</section>
+
+<script>
+  const input = document.getElementById('photo');
+  const label = document.getElementById('photo-label');
+  input.addEventListener('change', () => {
+    if (input.files && input.files[0]) {
+      label.textContent = input.files[0].name;
+      label.classList.remove('text-stone-500');
+      label.classList.add('text-black');
+    }
+  });
+
+  const form = document.getElementById('pay-form');
+  const submitBtn = document.getElementById('submit-btn');
+  const errEl = document.getElementById('error');
+  form.addEventListener('submit', () => {
+    errEl.textContent = '';
+    submitBtn.disabled = true;
+    submitBtn.textContent = '→ paying…';
+  });
+
+  fetch('/api/count').then(r => r.json()).then(j => {
+    document.getElementById('count').textContent = j.count + ' cats paid';
+  }).catch(() => {});
+
+  if (document.cookie.includes('paid=1')) {
+    document.getElementById('cookie-state').textContent = 'cookie: paid=true';
+  }
+</script>
+</body>
+</html>

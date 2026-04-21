@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Cat Tax — pay up, nerd</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+  .paw { background-image: radial-gradient(circle at 20% 20%, #fef3c7 8%, transparent 9%), radial-gradient(circle at 80% 30%, #fde68a 6%, transparent 7%), radial-gradient(circle at 40% 80%, #fcd34d 10%, transparent 11%); }
+</style>
+</head>
+<body class="bg-amber-50 text-stone-900">
+<!-- LANDING -->
+<section class="min-h-screen paw flex flex-col items-center justify-center px-6 py-12">
+  <div class="max-w-md w-full bg-white rounded-[32px] shadow-xl border-4 border-stone-900 p-8">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="text-5xl">🐱</div>
+      <h1 class="text-4xl font-black leading-none">Cat Tax</h1>
+    </div>
+    <p class="text-lg leading-snug mb-6">
+      You want to see everyone's cats?<br/>
+      <span class="font-bold underline decoration-amber-400 decoration-4">Pay the tax first.</span>
+    </p>
+
+    <form class="space-y-4">
+      <label class="block">
+        <span class="text-sm font-bold uppercase tracking-wide text-stone-500">Your cat photo</span>
+        <div class="mt-1 border-4 border-dashed border-stone-300 rounded-2xl p-6 text-center hover:border-amber-400 cursor-pointer">
+          <div class="text-3xl mb-1">📸</div>
+          <div class="text-sm">Drop a photo or tap to browse</div>
+        </div>
+      </label>
+      <label class="block">
+        <span class="text-sm font-bold uppercase tracking-wide text-stone-500">Caption</span>
+        <input type="text" placeholder="this is Mittens, she judges me"
+          class="mt-1 w-full border-2 border-stone-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-4 focus:ring-amber-300" />
+      </label>
+      <button class="w-full bg-stone-900 text-amber-200 font-black text-lg rounded-xl py-3 border-4 border-stone-900 hover:bg-amber-400 hover:text-stone-900 transition">
+        Pay the tax →
+      </button>
+    </form>
+    <p class="text-xs text-stone-500 mt-4 text-center">no account, no email. just cats.</p>
+  </div>
+</section>
+
+<!-- GALLERY PREVIEW -->
+<section class="bg-stone-900 text-amber-50 py-16 px-6">
+  <h2 class="text-center text-3xl font-black mb-2">🏆 Top cats this week</h2>
+  <p class="text-center text-amber-200/80 mb-10">(this is what you'd see after you pay)</p>
+  <div class="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-5 gap-4 mb-12">
+    <div class="bg-amber-400 text-stone-900 rounded-xl p-3 text-center border-4 border-amber-200">
+      <div class="aspect-square bg-stone-200 rounded-lg mb-2 flex items-center justify-center text-4xl">🐈</div>
+      <div class="font-bold text-sm">Mittens</div>
+      <div class="text-xs">❤ 127</div>
+    </div>
+    <div class="bg-amber-300 text-stone-900 rounded-xl p-3 text-center border-4 border-amber-100">
+      <div class="aspect-square bg-stone-200 rounded-lg mb-2 flex items-center justify-center text-4xl">🐈‍⬛</div>
+      <div class="font-bold text-sm">Void</div>
+      <div class="text-xs">❤ 98</div>
+    </div>
+    <div class="bg-amber-200 text-stone-900 rounded-xl p-3 text-center border-4 border-white">
+      <div class="aspect-square bg-stone-200 rounded-lg mb-2 flex items-center justify-center text-4xl">😺</div>
+      <div class="font-bold text-sm">Biscuit</div>
+      <div class="text-xs">❤ 61</div>
+    </div>
+    <div class="bg-amber-100 text-stone-900 rounded-xl p-3 text-center border-4 border-stone-300">
+      <div class="aspect-square bg-stone-200 rounded-lg mb-2 flex items-center justify-center text-4xl">😼</div>
+      <div class="font-bold text-sm">Gary</div>
+      <div class="text-xs">❤ 44</div>
+    </div>
+    <div class="bg-stone-100 text-stone-900 rounded-xl p-3 text-center border-4 border-stone-300">
+      <div class="aspect-square bg-stone-200 rounded-lg mb-2 flex items-center justify-center text-4xl">🙀</div>
+      <div class="font-bold text-sm">Noodle</div>
+      <div class="text-xs">❤ 31</div>
+    </div>
+  </div>
+  <div class="max-w-4xl mx-auto grid grid-cols-3 md:grid-cols-6 gap-3 opacity-80">
+    <div class="aspect-square bg-stone-700 rounded-lg flex items-center justify-center text-2xl">🐾</div>
+    <div class="aspect-square bg-stone-700 rounded-lg flex items-center justify-center text-2xl">🐾</div>
+    <div class="aspect-square bg-stone-700 rounded-lg flex items-center justify-center text-2xl">🐾</div>
+    <div class="aspect-square bg-stone-700 rounded-lg flex items-center justify-center text-2xl">🐾</div>
+    <div class="aspect-square bg-stone-700 rounded-lg flex items-center justify-center text-2xl">🐾</div>
+    <div class="aspect-square bg-stone-700 rounded-lg flex items-center justify-center text-2xl">🐾</div>
+  </div>
+</section>
+</body>
+</html>

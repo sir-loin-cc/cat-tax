@@ -1,0 +1,13 @@
+{
+  "name": "cat-tax",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run --hot server.ts",
+    "start": "bun run server.ts"
+  },
+  "dependencies": {
+    "hono": "^4.6.0"
+  }
+}

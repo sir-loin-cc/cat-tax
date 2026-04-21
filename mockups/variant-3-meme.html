@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>⚠ CAT TAX ⚠</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: "Comic Sans MS", "Comic Sans", system-ui, sans-serif; }
+  .wobble { display:inline-block; animation: wobble 2s ease-in-out infinite; }
+  @keyframes wobble { 0%,100%{transform:rotate(-2deg);} 50%{transform:rotate(2deg);} }
+  .blink { animation: blink 1s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .sticker { position:absolute; transform: rotate(var(--r, -5deg)); filter: drop-shadow(2px 2px 0 #000); }
+  .stripes { background: repeating-linear-gradient(45deg, #fde047, #fde047 20px, #000 20px, #000 40px); }
+</style>
+</head>
+<body class="bg-fuchsia-300 text-black overflow-x-hidden">
+
+<!-- LANDING -->
+<section class="relative min-h-screen px-4 py-8">
+  <div class="stripes h-6 w-full absolute top-0 left-0"></div>
+
+  <div class="relative max-w-lg mx-auto mt-16 bg-white border-8 border-black p-8 shadow-[12px_12px_0_0_#000]">
+    <div class="text-6xl wobble mb-2">⚠️🐱⚠️</div>
+    <h1 class="text-6xl font-black leading-none tracking-tighter mb-2">CAT TAX<span class="text-fuchsia-500">!!</span></h1>
+    <p class="text-2xl leading-tight mb-2">
+      u want 2 see the cats?<br/>
+      <span class="bg-yellow-300 px-1">POST UR OWN CAT FIRST</span> <span class="blink">|</span>
+    </p>
+    <p class="text-sm mb-6 italic">(it's the law. of the internet.)</p>
+
+    <form class="space-y-4">
+      <div class="border-4 border-black border-dashed p-4 text-center bg-yellow-100">
+        <div class="text-5xl mb-1">📸</div>
+        <div class="font-bold text-lg uppercase">drag ur cat here</div>
+        <div class="text-xs">or tap to browse !!</div>
+      </div>
+      <input type="text" placeholder="name this majestic creature"
+        class="w-full border-4 border-black p-3 text-lg font-bold bg-cyan-100 placeholder-stone-500 focus:outline-none focus:bg-cyan-200" />
+      <button class="w-full bg-fuchsia-500 border-4 border-black font-black text-2xl uppercase py-4 tracking-wide hover:bg-fuchsia-400 shadow-[6px_6px_0_0_#000] active:shadow-none active:translate-x-[6px] active:translate-y-[6px] transition-all">
+        PAY TAX →
+      </button>
+    </form>
+  </div>
+
+  <div class="sticker text-6xl top-20 left-4" style="--r:-15deg">💸</div>
+  <div class="sticker text-6xl top-40 right-6" style="--r:12deg">🐾</div>
+  <div class="sticker text-5xl bottom-10 left-8" style="--r:-8deg">😹</div>
+  <div class="sticker text-5xl bottom-32 right-10" style="--r:20deg">⭐</div>
+</section>
+
+<!-- GALLERY PREVIEW -->
+<section class="relative bg-cyan-300 border-t-8 border-black px-4 py-12">
+  <div class="max-w-4xl mx-auto">
+    <h2 class="text-5xl font-black text-center mb-2 -rotate-1">
+      🏆 LEADERBORD 🏆
+    </h2>
+    <p class="text-center font-bold italic mb-8">(yes we know it's spelled wrong. that's the joke.)</p>
+
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-10">
+      <div class="bg-yellow-400 border-4 border-black p-2 rotate-2 shadow-[4px_4px_0_0_#000]">
+        <div class="aspect-square bg-stone-200 border-2 border-black mb-1 flex items-center justify-center text-4xl">🐈</div>
+        <div class="font-black">#1 MITTENS</div>
+        <div class="text-xs font-bold">♥♥♥ 127</div>
+      </div>
+      <div class="bg-fuchsia-400 border-4 border-black p-2 -rotate-2 shadow-[4px_4px_0_0_#000]">
+        <div class="aspect-square bg-stone-200 border-2 border-black mb-1 flex items-center justify-center text-4xl">🐈‍⬛</div>
+        <div class="font-black">#2 VOID</div>
+        <div class="text-xs font-bold">♥♥ 98</div>
+      </div>
+      <div class="bg-lime-400 border-4 border-black p-2 rotate-1 shadow-[4px_4px_0_0_#000]">
+        <div class="aspect-square bg-stone-200 border-2 border-black mb-1 flex items-center justify-center text-4xl">😺</div>
+        <div class="font-black">#3 BISCUIT</div>
+        <div class="text-xs font-bold">♥ 61</div>
+      </div>
+      <div class="bg-orange-400 border-4 border-black p-2 -rotate-1 shadow-[4px_4px_0_0_#000]">
+        <div class="aspect-square bg-stone-200 border-2 border-black mb-1 flex items-center justify-center text-4xl">😼</div>
+        <div class="font-black">#4 GARY</div>
+        <div class="text-xs font-bold">♥ 44</div>
+      </div>
+      <div class="bg-white border-4 border-black p-2 rotate-3 shadow-[4px_4px_0_0_#000]">
+        <div class="aspect-square bg-stone-200 border-2 border-black mb-1 flex items-center justify-center text-4xl">🙀</div>
+        <div class="font-black">#5 NOODLE</div>
+        <div class="text-xs font-bold">♥ 31</div>
+      </div>
+    </div>
+
+    <h3 class="text-2xl font-black mb-3">and the rest of the tax-payers...</h3>
+    <div class="grid grid-cols-4 md:grid-cols-8 gap-2">
+      <div class="aspect-square bg-white border-4 border-black flex items-center justify-center text-2xl">🐾</div>
+      <div class="aspect-square bg-white border-4 border-black flex items-center justify-center text-2xl">🐾</div>
+      <div class="aspect-square bg-white border-4 border-black flex items-center justify-center text-2xl">🐾</div>
+      <div class="aspect-square bg-white border-4 border-black flex items-center justify-center text-2xl">🐾</div>
+      <div class="aspect-square bg-white border-4 border-black flex items-center justify-center text-2xl">🐾</div>
+      <div class="aspect-square bg-white border-4 border-black flex items-center justify-center text-2xl">🐾</div>
+      <div class="aspect-square bg-white border-4 border-black flex items-center justify-center text-2xl">🐾</div>
+      <div class="aspect-square bg-white border-4 border-black flex items-center justify-center text-2xl">🐾</div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

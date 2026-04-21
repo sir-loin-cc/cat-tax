@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Cat Tax — The Ledger</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: "Times New Roman", Times, serif; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .heart-btn[data-hearted="1"] { color: #dc2626; }
+</style>
+</head>
+<body class="bg-white text-black">
+
+<section class="px-8 py-16 max-w-5xl mx-auto">
+  <header class="flex items-baseline justify-between mb-12">
+    <a href="/" class="mono text-xs tracking-widest uppercase underline underline-offset-4">← cat-tax</a>
+    <span class="mono text-xs tracking-widest uppercase text-stone-500" id="count"></span>
+  </header>
+
+  <div class="flex items-baseline justify-between mb-12">
+    <h2 class="text-6xl md:text-7xl tracking-tight">The ledger.</h2>
+  </div>
+
+  <h3 class="mono text-xs tracking-widest uppercase text-stone-500 mb-4">Top five — all-time</h3>
+  <ol id="top" class="space-y-0 mb-16 border-y border-black divide-y divide-stone-200"></ol>
+
+  <h3 class="mono text-xs tracking-widest uppercase text-stone-500 mb-4">Everyone else</h3>
+  <div id="grid" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+</section>
+
+<template id="top-row">
+  <li class="grid grid-cols-[40px_80px_1fr_80px] gap-4 items-center py-3">
+    <span class="mono text-sm rank"></span>
+    <a class="block" href="#"><img class="thumb w-20 h-20 object-cover border border-stone-300" /></a>
+    <span class="text-lg leading-tight caption"></span>
+    <button class="heart-btn mono text-sm text-right tabular-nums hover:underline underline-offset-4">
+      <span class="heart">♡</span> <span class="hearts"></span>
+    </button>
+  </li>
+</template>
+
+<template id="grid-card">
+  <div class="relative group">
+    <a class="block" href="#"><img class="thumb w-full aspect-square object-cover border border-stone-300" /></a>
+    <div class="mt-1 flex items-baseline justify-between">
+      <span class="text-sm truncate pr-2 caption"></span>
+      <button class="heart-btn mono text-xs tabular-nums hover:underline underline-offset-2 shrink-0">
+        <span class="heart">♡</span> <span class="hearts"></span>
+      </button>
+    </div>
+  </div>
+</template>
+
+<script>
+  const fmt = n => n.toString();
+
+  async function load() {
+    const res = await fetch('/api/cats');
+    if (!res.ok) { location.href = '/'; return; }
+    const { cats, hearted } = await res.json();
+    document.getElementById('count').textContent = cats.length + ' cats paid';
+
+    const top = cats.slice().sort((a,b) => b.hearts - a.hearts).slice(0, 5);
+    const topIds = new Set(top.map(c => c.id));
+    const rest = cats.filter(c => !topIds.has(c.id));
+
+    const topEl = document.getElementById('top');
+    const tpl = document.getElementById('top-row');
+    top.forEach((c, i) => {
+      const row = tpl.content.firstElementChild.cloneNode(true);
+      row.querySelector('.rank').textContent = String(i+1).padStart(2,'0') + '.';
+      const img = row.querySelector('.thumb');
+      img.src = '/uploads/' + c.filename; img.alt = c.caption;
+      row.querySelector('.caption').textContent = c.caption;
+      const btn = row.querySelector('.heart-btn');
+      btn.dataset.id = c.id;
+      btn.dataset.hearted = hearted.includes(c.id) ? '1' : '0';
+      btn.querySelector('.heart').textContent = hearted.includes(c.id) ? '♥' : '♡';
+      btn.querySelector('.hearts').textContent = fmt(c.hearts);
+      btn.addEventListener('click', () => toggleHeart(btn));
+      topEl.appendChild(row);
+    });
+
+    const grid = document.getElementById('grid');
+    const gtpl = document.getElementById('grid-card');
+    rest.forEach(c => {
+      const card = gtpl.content.firstElementChild.cloneNode(true);
+      const img = card.querySelector('.thumb');
+      img.src = '/uploads/' + c.filename; img.alt = c.caption;
+      card.querySelector('.caption').textContent = c.caption;
+      const btn = card.querySelector('.heart-btn');
+      btn.dataset.id = c.id;
+      btn.dataset.hearted = hearted.includes(c.id) ? '1' : '0';
+      btn.querySelector('.heart').textContent = hearted.includes(c.id) ? '♥' : '♡';
+      btn.querySelector('.hearts').textContent = fmt(c.hearts);
+      btn.addEventListener('click', () => toggleHeart(btn));
+      grid.appendChild(card);
+    });
+  }
+
+  async function toggleHeart(btn) {
+    const id = btn.dataset.id;
+    const res = await fetch('/heart/' + id, { method: 'POST' });
+    if (!res.ok) return;
+    const { hearts, hearted } = await res.json();
+    btn.dataset.hearted = hearted ? '1' : '0';
+    btn.querySelector('.heart').textContent = hearted ? '♥' : '♡';
+    btn.querySelector('.hearts').textContent = fmt(hearts);
+  }
+
+  load();
+</script>
+</body>
+</html>
