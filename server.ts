@@ -82,7 +82,7 @@ app.post("/pay", async (c) => {
   await Bun.write(join(UPLOADS, filename), photo);
 
   db.run("INSERT INTO cats (filename, caption, owner) VALUES (?, ?, ?)", [filename, caption, owner]);
-  setCookie(c, "paid", "1", { path: "/", httpOnly: true, sameSite: "Lax", maxAge: 60 * 60 * 24 * 365 });
+  setCookie(c, "paid", "1", { path: "/", sameSite: "Lax", maxAge: 60 * 60 * 24 * 365 });
   return c.redirect("/gallery");
 });
 
@@ -93,7 +93,7 @@ app.get("/api/cats", (c) => {
     SELECT c.id, c.filename, c.caption, c.created_at,
            (SELECT COUNT(*) FROM hearts h WHERE h.cat_id = c.id) AS hearts
     FROM cats c
-    ORDER BY c.created_at DESC
+    ORDER BY hearts DESC, c.created_at DESC
   `).all() as Array<{ id: number; filename: string; caption: string; created_at: number; hearts: number }>;
   const hearted = (db.query("SELECT cat_id FROM hearts WHERE voter = ?").all(voter) as Array<{ cat_id: number }>).map(r => r.cat_id);
   return c.json({ cats, hearted });
