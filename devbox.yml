@@ -1,0 +1,7 @@
+app_port: 3917
+start_command: "bun run dev"
+shortcuts:
+  - name: Gallery
+    url: /gallery
+  - name: Repo
+    url: https://github.com/sir-loin-cc/cat-tax
