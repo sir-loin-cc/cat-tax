@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Cat Tax — Upgrade (Envelope)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: ui-serif, Georgia, serif; background: #fafaf7; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .envelope {
+    background: linear-gradient(180deg, #f7e9c6 0%, #eddbac 100%);
+    border: 1px solid #c6a96a;
+    box-shadow: 0 20px 40px rgba(90, 70, 20, 0.18), inset 0 0 0 2px #faecc3;
+    position: relative;
+  }
+  .envelope::before {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(135deg, transparent 49%, rgba(198,169,106,.5) 49%, rgba(198,169,106,.5) 51%, transparent 51%) top left / 50% 50%,
+      linear-gradient(225deg, transparent 49%, rgba(198,169,106,.5) 49%, rgba(198,169,106,.5) 51%, transparent 51%) top right / 50% 50%;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    opacity: .35;
+  }
+  .slot {
+    background: linear-gradient(180deg, #1c1917 0%, #3f3a35 100%);
+    box-shadow: inset 0 3px 6px rgba(0,0,0,.6);
+  }
+  .dollar {
+    background: linear-gradient(180deg, #e6f0d8 0%, #c5dba0 100%);
+    border: 1px solid #8aa45c;
+    transform: translateX(-40%);
+    transition: transform .25s ease;
+  }
+  .dollar:hover { transform: translateX(-10%); }
+</style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+
+<section class="w-full max-w-md space-y-6">
+
+  <header class="text-center space-y-1">
+    <p class="mono text-xs uppercase tracking-widest text-stone-500">cat-tax · premium</p>
+    <h1 class="text-2xl font-semibold text-stone-900">Slide a dollar under the door.</h1>
+    <p class="mono text-xs text-stone-500">your cat is pinned to the top of the ledger for 24 hours.</p>
+  </header>
+
+  <div class="envelope rounded-lg p-8 space-y-6">
+    <div class="text-center">
+      <p class="mono text-[10px] uppercase tracking-widest text-amber-900/70">the slot</p>
+    </div>
+    <div class="slot h-6 rounded-sm"></div>
+    <div class="relative h-16">
+      <div class="dollar absolute left-1/2 top-0 w-32 h-14 rounded flex items-center justify-center cursor-grab">
+        <span class="mono text-sm tracking-widest">$ 1.00</span>
+      </div>
+    </div>
+    <p class="mono text-[10px] text-amber-900/60 text-center">slide →</p>
+  </div>
+
+  <footer class="mono text-[10px] text-stone-500 leading-relaxed text-center px-4">
+    no money changes hands. the dollar is a gif. this is a demo. your cat will be promoted for 24 real hours.
+  </footer>
+
+</section>
+
+</body>
+</html>

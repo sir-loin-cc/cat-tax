@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Cat Tax — Upgrade (Stripe clone)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: ui-serif, Georgia, serif; background: #f5f5f4; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .card { box-shadow: 0 1px 3px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06); }
+</style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+
+<section class="w-full max-w-md bg-white card rounded-lg overflow-hidden">
+  <header class="px-6 pt-6 pb-4 border-b border-stone-200 flex justify-between items-baseline">
+    <div>
+      <p class="mono text-xs uppercase tracking-widest text-stone-500">cat-tax</p>
+      <h1 class="text-xl font-semibold text-stone-900">Upgrade to Gold Tier</h1>
+    </div>
+    <span class="mono text-xs text-stone-400">checkout</span>
+  </header>
+
+  <div class="px-6 py-5 space-y-4">
+    <div class="flex justify-between items-baseline">
+      <div>
+        <p class="text-stone-900">Gold Tier promotion</p>
+        <p class="mono text-xs text-stone-500">pins your cat to the top for 24 hours</p>
+      </div>
+      <p class="mono text-lg text-stone-900">$1.00</p>
+    </div>
+
+    <div class="pt-3 space-y-3">
+      <div>
+        <label class="mono text-xs uppercase tracking-widest text-stone-500">card number</label>
+        <input value="4242 4242 4242 4242" class="mono w-full mt-1 p-2 border border-stone-300 rounded text-stone-900" readonly />
+      </div>
+      <div class="flex gap-3">
+        <div class="flex-1">
+          <label class="mono text-xs uppercase tracking-widest text-stone-500">exp</label>
+          <input value="12 / 99" class="mono w-full mt-1 p-2 border border-stone-300 rounded text-stone-900" readonly />
+        </div>
+        <div class="w-24">
+          <label class="mono text-xs uppercase tracking-widest text-stone-500">cvc</label>
+          <input value="123" class="mono w-full mt-1 p-2 border border-stone-300 rounded text-stone-900" readonly />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="px-6 pb-6 pt-2 space-y-3">
+    <button class="w-full bg-stone-900 text-white mono uppercase tracking-widest text-sm py-3 rounded hover:bg-stone-700">
+      → pay $1.00
+    </button>
+    <p class="mono text-[10px] text-stone-400 leading-relaxed">
+      by clicking pay you agree to pay us one (1) us dollar. not really. no charge will be made. this is a demo. the
+      card number 4242 4242 4242 4242 is a stripe test number. we do not have a stripe account.
+    </p>
+  </footer>
+</section>
+
+</body>
+</html>
