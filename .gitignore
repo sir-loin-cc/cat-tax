@@ -5,3 +5,4 @@ cat-tax.db
 cat-tax.db-*
 bun.lockb
 .env
+.gstack/

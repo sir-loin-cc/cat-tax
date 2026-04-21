@@ -28,7 +28,23 @@ db.exec(`
     FOREIGN KEY (cat_id) REFERENCES cats(id) ON DELETE CASCADE
   );
   CREATE INDEX IF NOT EXISTS idx_hearts_cat ON hearts(cat_id);
+  CREATE TABLE IF NOT EXISTS complaints (
+    cat_id INTEGER NOT NULL,
+    complainer TEXT NOT NULL,
+    created_at INTEGER NOT NULL DEFAULT (strftime('%s','now')),
+    PRIMARY KEY (cat_id, complainer),
+    FOREIGN KEY (cat_id) REFERENCES cats(id) ON DELETE CASCADE
+  );
+  CREATE INDEX IF NOT EXISTS idx_complaints_cat ON complaints(cat_id);
 `);
+
+// promoted_until column — ALTER isn't in the idempotent block because
+// SQLite has no IF NOT EXISTS for columns. Swallow the duplicate-column error.
+try {
+  db.exec(`ALTER TABLE cats ADD COLUMN promoted_until INTEGER NOT NULL DEFAULT 0`);
+} catch (e: any) {
+  if (!/duplicate column/i.test(e?.message ?? "")) throw e;
+}
 
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -82,7 +98,7 @@ app.post("/pay", async (c) => {
   await Bun.write(join(UPLOADS, filename), photo);
 
   db.run("INSERT INTO cats (filename, caption, owner) VALUES (?, ?, ?)", [filename, caption, owner]);
-  setCookie(c, "paid", "1", { path: "/", httpOnly: true, sameSite: "Lax", maxAge: 60 * 60 * 24 * 365 });
+  setCookie(c, "paid", "1", { path: "/", sameSite: "Lax", maxAge: 60 * 60 * 24 * 365 });
   return c.redirect("/gallery");
 });
 
@@ -90,13 +106,81 @@ app.get("/api/cats", (c) => {
   if (!paid(c)) return c.json({ error: "tax unpaid" }, 402);
   const voter = identity(c);
   const cats = db.query(`
-    SELECT c.id, c.filename, c.caption, c.created_at,
-           (SELECT COUNT(*) FROM hearts h WHERE h.cat_id = c.id) AS hearts
+    SELECT c.id, c.filename, c.caption, c.created_at, c.owner, c.promoted_until,
+           (SELECT COUNT(*) FROM hearts h WHERE h.cat_id = c.id) AS hearts,
+           (SELECT COUNT(*) FROM complaints cm WHERE cm.cat_id = c.id) AS complaints,
+           (c.promoted_until > strftime('%s','now')) AS is_promoted
     FROM cats c
-    ORDER BY c.created_at DESC
-  `).all() as Array<{ id: number; filename: string; caption: string; created_at: number; hearts: number }>;
+    ORDER BY is_promoted DESC, c.promoted_until DESC, hearts DESC, c.created_at DESC
+  `).all() as Array<{ id: number; filename: string; caption: string; created_at: number; owner: string; promoted_until: number; hearts: number; complaints: number; is_promoted: number }>;
+  const mine = new Set(cats.filter(r => r.owner === voter).map(r => r.id));
+  const stripped = cats.map(r => ({
+    id: r.id,
+    filename: r.filename,
+    caption: r.caption,
+    created_at: r.created_at,
+    hearts: r.hearts,
+    complaints: r.complaints,
+    promoted_until: r.promoted_until,
+    is_promoted: r.is_promoted === 1,
+    is_mine: mine.has(r.id),
+  }));
   const hearted = (db.query("SELECT cat_id FROM hearts WHERE voter = ?").all(voter) as Array<{ cat_id: number }>).map(r => r.cat_id);
-  return c.json({ cats, hearted });
+  const disputed = (db.query("SELECT cat_id FROM complaints WHERE complainer = ?").all(voter) as Array<{ cat_id: number }>).map(r => r.cat_id);
+  return c.json({ cats: stripped, hearted, disputed });
+});
+
+app.post("/dispute/:id", (c) => {
+  if (!paid(c)) return c.json({ error: "tax unpaid" }, 402);
+  const complainer = identity(c);
+  const catId = Number(c.req.param("id"));
+  if (!Number.isInteger(catId) || catId <= 0) return c.json({ error: "bad id" }, 400);
+
+  const row = db.query("SELECT owner FROM cats WHERE id = ?").get(catId) as { owner: string } | undefined;
+  if (!row) return c.json({ error: "no such cat" }, 404);
+  if (row.owner === complainer) return c.json({ error: "can't dispute your own cat" }, 403);
+
+  const already = db.query("SELECT 1 FROM complaints WHERE cat_id = ? AND complainer = ?").get(catId, complainer);
+  let disputed: boolean;
+  if (already) {
+    db.run("DELETE FROM complaints WHERE cat_id = ? AND complainer = ?", [catId, complainer]);
+    disputed = false;
+  } else {
+    db.run("INSERT INTO complaints (cat_id, complainer) VALUES (?, ?)", [catId, complainer]);
+    disputed = true;
+  }
+  const count = db.query("SELECT COUNT(*) AS n FROM complaints WHERE cat_id = ?").get(catId) as { n: number };
+  return c.json({ complaints: count.n, disputed });
+});
+
+app.post("/dismiss/:id", (c) => {
+  if (!paid(c)) return c.json({ error: "tax unpaid" }, 402);
+  const voter = identity(c);
+  const catId = Number(c.req.param("id"));
+  if (!Number.isInteger(catId) || catId <= 0) return c.json({ error: "bad id" }, 400);
+
+  const row = db.query("SELECT owner FROM cats WHERE id = ?").get(catId) as { owner: string } | undefined;
+  if (!row) return c.json({ error: "no such cat" }, 404);
+  if (row.owner !== voter) return c.json({ error: "not your cat" }, 403);
+
+  const before = db.query("SELECT COUNT(*) AS n FROM complaints WHERE cat_id = ?").get(catId) as { n: number };
+  db.run("DELETE FROM complaints WHERE cat_id = ?", [catId]);
+  return c.json({ ok: true, dismissed: before.n });
+});
+
+app.post("/promote/:id", (c) => {
+  if (!paid(c)) return c.json({ error: "tax unpaid" }, 402);
+  const voter = identity(c);
+  const catId = Number(c.req.param("id"));
+  if (!Number.isInteger(catId) || catId <= 0) return c.json({ error: "bad id" }, 400);
+
+  const row = db.query("SELECT owner FROM cats WHERE id = ?").get(catId) as { owner: string } | undefined;
+  if (!row) return c.json({ error: "no such cat" }, 404);
+  if (row.owner !== voter) return c.json({ error: "not your cat" }, 403);
+
+  const promotedUntil = Math.floor(Date.now() / 1000) + 60 * 60 * 24;
+  db.run("UPDATE cats SET promoted_until = ? WHERE id = ?", [promotedUntil, catId]);
+  return c.json({ ok: true, promoted_until: promotedUntil });
 });
 
 app.get("/api/count", (c) => {

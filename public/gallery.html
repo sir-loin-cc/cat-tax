@@ -9,6 +9,26 @@
   body { font-family: "Times New Roman", Times, serif; }
   .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
   .heart-btn[data-hearted="1"] { color: #dc2626; }
+  .dispute-btn[data-disputed="1"] { color: #dc2626; }
+  .promoted-thumb { box-shadow: 0 0 0 2px #f59e0b, 0 0 0 4px #fde68a; }
+  .crown { color: #b45309; }
+  dialog.modal { padding: 0; border: none; background: transparent; }
+  dialog.modal::backdrop { background: rgba(0,0,0,.4); }
+  dialog.modal[open] { display: block; }
+  .parchment {
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(120,80,40,.08), transparent 60%),
+      radial-gradient(ellipse at 70% 80%, rgba(120,80,40,.08), transparent 60%),
+      #f5ead3;
+    border: 1px solid #c9b98a;
+    box-shadow: 0 2px 6px rgba(80,50,20,.15), 0 20px 40px rgba(80,50,20,.15);
+  }
+  .seal {
+    background: radial-gradient(circle at 35% 35%, #d83a3a, #8b1a1a 70%);
+    box-shadow: 0 4px 8px rgba(0,0,0,.3), inset 0 2px 4px rgba(255,255,255,.2);
+    clip-path: polygon(50% 0%, 63% 24%, 90% 28%, 72% 50%, 90% 73%, 62% 76%, 50% 100%, 38% 76%, 10% 72%, 28% 50%, 10% 28%, 37% 24%);
+  }
+  .small-caps { font-variant: small-caps; letter-spacing: .05em; }
 </style>
 </head>
 <body class="bg-white text-black">
@@ -23,6 +43,11 @@
     <h2 class="text-6xl md:text-7xl tracking-tight">The ledger.</h2>
   </div>
 
+  <section id="docket-section" class="hidden mb-16">
+    <h3 class="mono text-xs tracking-widest uppercase text-stone-500 mb-4">Docket — most disputed</h3>
+    <ol id="docket" class="space-y-0 border-y border-red-700 divide-y divide-stone-200"></ol>
+  </section>
+
   <h3 class="mono text-xs tracking-widest uppercase text-stone-500 mb-4">Top five — all-time</h3>
   <ol id="top" class="space-y-0 mb-16 border-y border-black divide-y divide-stone-200"></ol>
 
@@ -31,42 +56,215 @@
 </section>
 
 <template id="top-row">
-  <li class="grid grid-cols-[40px_80px_1fr_80px] gap-4 items-center py-3">
+  <li class="grid grid-cols-[40px_80px_1fr_auto_auto_60px] gap-4 items-center py-3">
     <span class="mono text-sm rank"></span>
     <a class="block" href="#"><img class="thumb w-20 h-20 object-cover border border-stone-300" /></a>
-    <span class="text-lg leading-tight caption"></span>
+    <span class="text-lg leading-tight"><span class="crown-prefix"></span><span class="caption"></span></span>
+    <span class="owner-actions mono text-[10px] uppercase tracking-widest text-stone-500"></span>
+    <span class="dispute-slot mono text-sm tabular-nums text-right"></span>
     <button class="heart-btn mono text-sm text-right tabular-nums hover:underline underline-offset-4">
       <span class="heart">♡</span> <span class="hearts"></span>
     </button>
   </li>
 </template>
 
+<template id="docket-row">
+  <li class="grid grid-cols-[40px_80px_1fr_auto] gap-4 items-center py-3 pl-3 border-l-4 border-red-700">
+    <span class="mono text-sm rank text-red-700"></span>
+    <a class="block" href="#"><img class="thumb w-20 h-20 object-cover border border-stone-300" /></a>
+    <span class="text-lg leading-tight"><span class="caption"></span></span>
+    <span class="mono text-sm text-red-700 tabular-nums">⚠ <span class="complaints"></span></span>
+  </li>
+</template>
+
 <template id="grid-card">
   <div class="relative group">
     <a class="block" href="#"><img class="thumb w-full aspect-square object-cover border border-stone-300" /></a>
-    <div class="mt-1 flex items-baseline justify-between">
-      <span class="text-sm truncate pr-2 caption"></span>
-      <button class="heart-btn mono text-xs tabular-nums hover:underline underline-offset-2 shrink-0">
-        <span class="heart">♡</span> <span class="hearts"></span>
-      </button>
+    <div class="mt-1 flex items-baseline justify-between gap-2">
+      <span class="text-sm truncate pr-1"><span class="crown-prefix"></span><span class="caption"></span></span>
+      <div class="flex items-baseline gap-2 shrink-0">
+        <span class="dispute-slot mono text-xs tabular-nums"></span>
+        <button class="heart-btn mono text-xs tabular-nums hover:underline underline-offset-2">
+          <span class="heart">♡</span> <span class="hearts"></span>
+        </button>
+      </div>
     </div>
+    <div class="owner-actions mono text-[10px] uppercase tracking-widest text-stone-500 mt-0.5"></div>
   </div>
 </template>
+
+<dialog id="upgrade-modal" class="modal">
+  <section class="w-[min(28rem,calc(100vw-2rem))] bg-white rounded-lg overflow-hidden" style="box-shadow: 0 1px 3px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.2);">
+    <header class="px-6 pt-6 pb-4 border-b border-stone-200 flex justify-between items-baseline">
+      <div>
+        <p class="mono text-xs uppercase tracking-widest text-stone-500">cat-tax</p>
+        <h1 class="text-xl font-semibold text-stone-900">Upgrade to Gold Tier</h1>
+      </div>
+      <button id="modal-close" class="mono text-xs text-stone-400 hover:text-stone-700">close ×</button>
+    </header>
+
+    <div class="px-6 py-5 space-y-4">
+      <div class="flex justify-between items-baseline">
+        <div>
+          <p class="text-stone-900" id="modal-caption">Gold Tier promotion</p>
+          <p class="mono text-xs text-stone-500">pins your cat to the top for 24 hours</p>
+        </div>
+        <p class="mono text-lg text-stone-900">$1.00</p>
+      </div>
+
+      <div class="pt-3 space-y-3">
+        <div>
+          <label class="mono text-xs uppercase tracking-widest text-stone-500">card number</label>
+          <input value="4242 4242 4242 4242" class="mono w-full mt-1 p-2 border border-stone-300 rounded text-stone-900" readonly />
+        </div>
+        <div class="flex gap-3">
+          <div class="flex-1">
+            <label class="mono text-xs uppercase tracking-widest text-stone-500">exp</label>
+            <input value="12 / 99" class="mono w-full mt-1 p-2 border border-stone-300 rounded text-stone-900" readonly />
+          </div>
+          <div class="w-24">
+            <label class="mono text-xs uppercase tracking-widest text-stone-500">cvc</label>
+            <input value="123" class="mono w-full mt-1 p-2 border border-stone-300 rounded text-stone-900" readonly />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="px-6 pb-6 pt-2 space-y-3">
+      <button id="modal-pay" class="w-full bg-stone-900 text-white mono uppercase tracking-widest text-sm py-3 rounded hover:bg-stone-700 disabled:opacity-60">
+        → pay $1.00
+      </button>
+      <p class="mono text-[10px] text-stone-400 leading-relaxed">
+        by clicking pay you agree to pay us one (1) us dollar. not really. no charge will be made.
+        this is a demo. the card number 4242 4242 4242 4242 is a stripe test number and we do not
+        have a stripe account. your cat will be promoted for 24 real hours.
+      </p>
+    </footer>
+  </section>
+</dialog>
+
+<dialog id="dismiss-modal" class="modal">
+  <section class="w-[min(32rem,calc(100vw-2rem))] parchment rounded-sm p-10 space-y-6 relative">
+    <button id="dismiss-close" class="absolute top-3 right-4 mono text-xs text-stone-500 hover:text-stone-800">close ×</button>
+
+    <div class="text-center space-y-1">
+      <p class="mono text-[10px] uppercase tracking-[0.3em] text-stone-600">docket no. 002 · hon. mittens, presiding</p>
+      <h1 class="text-3xl font-bold small-caps text-stone-900 pt-1">Motion to Dismiss</h1>
+      <p class="mono text-[10px] uppercase tracking-widest text-stone-500">in re: the matter of your cat</p>
+    </div>
+
+    <hr class="border-stone-400" />
+
+    <div class="text-stone-800 leading-relaxed space-y-3">
+      <p>You, the undersigned, are hereby notified that upon remittance of One United States Dollar ($1.00), all pending complaints against <em id="dismiss-caption">your cat</em> shall be stricken from the record.</p>
+      <p>The complainants shall be deemed to have withdrawn their objections <em>nunc pro tunc</em>, and the docket shall reflect no such grievance ever having been filed.</p>
+      <p class="small-caps">No payment shall be processed. This is a demonstration.</p>
+    </div>
+
+    <div class="pt-4 flex justify-between items-end">
+      <div class="space-y-1">
+        <div class="border-b border-stone-800 w-40"></div>
+        <p class="mono text-[10px] uppercase tracking-widest text-stone-600">movant's signature</p>
+      </div>
+      <div class="seal w-20 h-20 flex items-center justify-center">
+        <span class="mono text-white text-[10px] uppercase tracking-widest leading-tight text-center">cat<br/>tax<br/>ct.</span>
+      </div>
+    </div>
+
+    <button id="dismiss-file" class="w-full mt-4 bg-stone-900 text-amber-100 mono uppercase tracking-[0.25em] text-xs py-4 rounded-sm hover:bg-stone-700 disabled:opacity-60">
+      ✍ File motion · $1.00 (not really)
+    </button>
+  </section>
+</dialog>
 
 <script>
   const fmt = n => n.toString();
 
+  function untilText(promotedUntil) {
+    const nowSec = Math.floor(Date.now() / 1000);
+    const remaining = promotedUntil - nowSec;
+    if (remaining <= 0) return '';
+    const hours = Math.floor(remaining / 3600);
+    const mins = Math.floor((remaining % 3600) / 60);
+    return hours > 0 ? hours + 'h ' + mins + 'm' : mins + 'm';
+  }
+
+  function ownerActionsHTML(cat) {
+    if (!cat.is_mine) return '';
+    const parts = [];
+    if (cat.is_promoted) {
+      parts.push('<span class="text-amber-700">♔ promoted · ' + untilText(cat.promoted_until) + ' left</span>');
+    } else {
+      parts.push('<button class="upgrade-btn underline underline-offset-2 hover:text-stone-900" data-id="' + cat.id + '" data-caption="' + cat.caption.replace(/"/g, '&quot;') + '">upgrade</button>');
+    }
+    if (cat.complaints > 0) {
+      parts.push('<button class="dismiss-btn text-red-700 underline underline-offset-2 hover:text-red-900 ml-2" data-id="' + cat.id + '" data-caption="' + cat.caption.replace(/"/g, '&quot;') + '">dismiss · $1</button>');
+    }
+    return parts.join(' · ');
+  }
+
+  function applyPromotedStyles(img, crownEl, cat) {
+    if (cat.is_promoted) {
+      img.classList.add('promoted-thumb');
+      crownEl.textContent = '♔ ';
+      crownEl.classList.add('crown');
+    }
+  }
+
+  function renderDisputeSlot(slotEl, cat, disputedSet) {
+    if (cat.is_mine) {
+      const cls = cat.complaints > 0 ? 'text-red-700' : 'text-stone-400';
+      slotEl.innerHTML = '<span class="' + cls + '">⚠ ' + fmt(cat.complaints) + '</span>';
+      return;
+    }
+    const isDisputed = disputedSet.has(cat.id);
+    const btn = document.createElement('button');
+    btn.className = 'dispute-btn mono tabular-nums hover:underline underline-offset-2';
+    btn.dataset.id = cat.id;
+    btn.dataset.disputed = isDisputed ? '1' : '0';
+    btn.innerHTML = '⚠ <span class="complaints">' + fmt(cat.complaints) + '</span>';
+    btn.addEventListener('click', () => toggleDispute(btn));
+    slotEl.innerHTML = '';
+    slotEl.appendChild(btn);
+  }
+
   async function load() {
     const res = await fetch('/api/cats');
     if (!res.ok) { location.href = '/'; return; }
-    const { cats, hearted } = await res.json();
+    const { cats, hearted, disputed } = await res.json();
+    const hSet = new Set(hearted);
+    const dSet = new Set(disputed);
     document.getElementById('count').textContent = cats.length + ' cats paid';
 
-    const top = cats.slice().sort((a,b) => b.hearts - a.hearts).slice(0, 5);
+    // Docket: top-3 most disputed, only if any complaints exist
+    const disputedCats = cats.filter(c => c.complaints > 0)
+      .sort((a, b) => b.complaints - a.complaints || b.created_at - a.created_at)
+      .slice(0, 3);
+    const docketSection = document.getElementById('docket-section');
+    const docketEl = document.getElementById('docket');
+    docketEl.innerHTML = '';
+    if (disputedCats.length === 0) {
+      docketSection.classList.add('hidden');
+    } else {
+      docketSection.classList.remove('hidden');
+      const dtpl = document.getElementById('docket-row');
+      disputedCats.forEach((c, i) => {
+        const row = dtpl.content.firstElementChild.cloneNode(true);
+        row.querySelector('.rank').textContent = String(i+1).padStart(2,'0') + '.';
+        const img = row.querySelector('.thumb');
+        img.src = '/uploads/' + c.filename; img.alt = c.caption;
+        row.querySelector('.caption').textContent = c.caption;
+        row.querySelector('.complaints').textContent = fmt(c.complaints);
+        docketEl.appendChild(row);
+      });
+    }
+
+    const top = cats.slice(0, 5);
     const topIds = new Set(top.map(c => c.id));
     const rest = cats.filter(c => !topIds.has(c.id));
 
     const topEl = document.getElementById('top');
+    topEl.innerHTML = '';
     const tpl = document.getElementById('top-row');
     top.forEach((c, i) => {
       const row = tpl.content.firstElementChild.cloneNode(true);
@@ -74,29 +272,43 @@
       const img = row.querySelector('.thumb');
       img.src = '/uploads/' + c.filename; img.alt = c.caption;
       row.querySelector('.caption').textContent = c.caption;
+      applyPromotedStyles(img, row.querySelector('.crown-prefix'), c);
+      row.querySelector('.owner-actions').innerHTML = ownerActionsHTML(c);
+      renderDisputeSlot(row.querySelector('.dispute-slot'), c, dSet);
       const btn = row.querySelector('.heart-btn');
       btn.dataset.id = c.id;
-      btn.dataset.hearted = hearted.includes(c.id) ? '1' : '0';
-      btn.querySelector('.heart').textContent = hearted.includes(c.id) ? '♥' : '♡';
+      btn.dataset.hearted = hSet.has(c.id) ? '1' : '0';
+      btn.querySelector('.heart').textContent = hSet.has(c.id) ? '♥' : '♡';
       btn.querySelector('.hearts').textContent = fmt(c.hearts);
       btn.addEventListener('click', () => toggleHeart(btn));
       topEl.appendChild(row);
     });
 
     const grid = document.getElementById('grid');
+    grid.innerHTML = '';
     const gtpl = document.getElementById('grid-card');
     rest.forEach(c => {
       const card = gtpl.content.firstElementChild.cloneNode(true);
       const img = card.querySelector('.thumb');
       img.src = '/uploads/' + c.filename; img.alt = c.caption;
       card.querySelector('.caption').textContent = c.caption;
+      applyPromotedStyles(img, card.querySelector('.crown-prefix'), c);
+      card.querySelector('.owner-actions').innerHTML = ownerActionsHTML(c);
+      renderDisputeSlot(card.querySelector('.dispute-slot'), c, dSet);
       const btn = card.querySelector('.heart-btn');
       btn.dataset.id = c.id;
-      btn.dataset.hearted = hearted.includes(c.id) ? '1' : '0';
-      btn.querySelector('.heart').textContent = hearted.includes(c.id) ? '♥' : '♡';
+      btn.dataset.hearted = hSet.has(c.id) ? '1' : '0';
+      btn.querySelector('.heart').textContent = hSet.has(c.id) ? '♥' : '♡';
       btn.querySelector('.hearts').textContent = fmt(c.hearts);
       btn.addEventListener('click', () => toggleHeart(btn));
       grid.appendChild(card);
+    });
+
+    document.querySelectorAll('.upgrade-btn').forEach(b => {
+      b.addEventListener('click', () => openUpgrade(b.dataset.id, b.dataset.caption));
+    });
+    document.querySelectorAll('.dismiss-btn').forEach(b => {
+      b.addEventListener('click', () => openDismiss(b.dataset.id, b.dataset.caption));
     });
   }
 
@@ -109,6 +321,82 @@
     btn.querySelector('.heart').textContent = hearted ? '♥' : '♡';
     btn.querySelector('.hearts').textContent = fmt(hearts);
   }
+
+  async function toggleDispute(btn) {
+    const id = btn.dataset.id;
+    const res = await fetch('/dispute/' + id, { method: 'POST' });
+    if (!res.ok) return;
+    const { complaints, disputed } = await res.json();
+    btn.dataset.disputed = disputed ? '1' : '0';
+    btn.querySelector('.complaints').textContent = fmt(complaints);
+    // Re-load to update docket + owner-side complaint counts
+    load();
+  }
+
+  // Upgrade modal
+  const modal = document.getElementById('upgrade-modal');
+  const modalPay = document.getElementById('modal-pay');
+  const modalCaption = document.getElementById('modal-caption');
+  let currentUpgradeId = null;
+
+  function openUpgrade(id, caption) {
+    currentUpgradeId = id;
+    modalCaption.textContent = 'Gold Tier promotion — ' + caption;
+    modalPay.disabled = false;
+    modalPay.textContent = '→ pay $1.00';
+    modal.showModal();
+  }
+
+  document.getElementById('modal-close').addEventListener('click', () => modal.close());
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.close();
+  });
+
+  modalPay.addEventListener('click', async () => {
+    if (!currentUpgradeId) return;
+    modalPay.disabled = true;
+    modalPay.textContent = 'processing…';
+    const res = await fetch('/promote/' + currentUpgradeId, { method: 'POST' });
+    if (!res.ok) {
+      modalPay.textContent = 'failed';
+      return;
+    }
+    modalPay.textContent = '✓ promoted';
+    setTimeout(() => { modal.close(); load(); }, 400);
+  });
+
+  // Dismiss modal
+  const dmodal = document.getElementById('dismiss-modal');
+  const dfile = document.getElementById('dismiss-file');
+  const dcaption = document.getElementById('dismiss-caption');
+  let currentDismissId = null;
+
+  function openDismiss(id, caption) {
+    currentDismissId = id;
+    dcaption.textContent = caption;
+    dfile.disabled = false;
+    dfile.textContent = '✍ File motion · $1.00 (not really)';
+    dmodal.showModal();
+  }
+
+  document.getElementById('dismiss-close').addEventListener('click', () => dmodal.close());
+  dmodal.addEventListener('click', (e) => {
+    if (e.target === dmodal) dmodal.close();
+  });
+
+  dfile.addEventListener('click', async () => {
+    if (!currentDismissId) return;
+    dfile.disabled = true;
+    dfile.textContent = 'filing…';
+    const res = await fetch('/dismiss/' + currentDismissId, { method: 'POST' });
+    if (!res.ok) {
+      dfile.textContent = 'failed';
+      return;
+    }
+    const { dismissed } = await res.json();
+    dfile.textContent = '✓ dismissed ' + dismissed;
+    setTimeout(() => { dmodal.close(); load(); }, 600);
+  });
 
   load();
 </script>
