@@ -8,32 +8,32 @@
 <style>
   body { font-family: "Times New Roman", Times, serif; }
   .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
-  .heart-btn[data-hearted="1"] { color: #dc2626; }
+  .heart-btn[data-hearted="1"] { color: #db2777; }
 </style>
 </head>
-<body class="bg-white text-black">
+<body class="bg-gradient-to-b from-pink-50 to-purple-100 text-purple-950">
 
 <section class="px-8 py-16 max-w-5xl mx-auto">
   <header class="flex items-baseline justify-between mb-12">
-    <a href="/" class="mono text-xs tracking-widest uppercase underline underline-offset-4">← cat-tax</a>
-    <span class="mono text-xs tracking-widest uppercase text-stone-500" id="count"></span>
+    <a href="/" class="mono text-xs tracking-widest uppercase underline underline-offset-4 text-fuchsia-700">← cat-tax</a>
+    <span class="mono text-xs tracking-widest uppercase text-purple-400" id="count"></span>
   </header>
 
   <div class="flex items-baseline justify-between mb-12">
-    <h2 class="text-6xl md:text-7xl tracking-tight">The ledger.</h2>
+    <h2 class="text-6xl md:text-7xl tracking-tight text-purple-800">The ledger.</h2>
   </div>
 
-  <h3 class="mono text-xs tracking-widest uppercase text-stone-500 mb-4">Top five — all-time</h3>
-  <ol id="top" class="space-y-0 mb-16 border-y border-black divide-y divide-stone-200"></ol>
+  <h3 class="mono text-xs tracking-widest uppercase text-purple-400 mb-4">Top five — all-time</h3>
+  <ol id="top" class="space-y-0 mb-16 border-y border-purple-400 divide-y divide-purple-200"></ol>
 
-  <h3 class="mono text-xs tracking-widest uppercase text-stone-500 mb-4">Everyone else</h3>
+  <h3 class="mono text-xs tracking-widest uppercase text-purple-400 mb-4">Everyone else</h3>
   <div id="grid" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
 </section>
 
 <template id="top-row">
   <li class="grid grid-cols-[40px_80px_1fr_80px] gap-4 items-center py-3">
     <span class="mono text-sm rank"></span>
-    <a class="block" href="#"><img class="thumb w-20 h-20 object-cover border border-stone-300" /></a>
+    <a class="block" href="#"><img class="thumb w-20 h-20 object-cover border border-purple-300" /></a>
     <span class="text-lg leading-tight caption"></span>
     <button class="heart-btn mono text-sm text-right tabular-nums hover:underline underline-offset-4">
       <span class="heart">♡</span> <span class="hearts"></span>
@@ -43,7 +43,7 @@
 
 <template id="grid-card">
   <div class="relative group">
-    <a class="block" href="#"><img class="thumb w-full aspect-square object-cover border border-stone-300" /></a>
+    <a class="block" href="#"><img class="thumb w-full aspect-square object-cover border border-purple-300" /></a>
     <div class="mt-1 flex items-baseline justify-between">
       <span class="text-sm truncate pr-2 caption"></span>
       <button class="heart-btn mono text-xs tabular-nums hover:underline underline-offset-2 shrink-0">

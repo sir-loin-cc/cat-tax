@@ -11,46 +11,46 @@
   input[type=file] { display: none; }
 </style>
 </head>
-<body class="bg-white text-black">
+<body class="bg-gradient-to-b from-pink-50 to-purple-100 text-purple-950">
 <section class="min-h-screen flex flex-col justify-between px-8 py-10 max-w-3xl mx-auto">
   <header class="flex items-baseline justify-between">
-    <div class="mono text-xs tracking-widest uppercase">cat-tax / v0</div>
-    <div class="mono text-xs tracking-widest uppercase" id="count"></div>
+    <div class="mono text-xs tracking-widest uppercase text-fuchsia-700">cat-tax / v0</div>
+    <div class="mono text-xs tracking-widest uppercase text-fuchsia-700" id="count"></div>
   </header>
 
   <main class="my-16">
-    <h1 class="text-7xl md:text-9xl leading-none tracking-tight mb-8">Cat<br/>Tax.</h1>
+    <h1 class="text-7xl md:text-9xl leading-none tracking-tight mb-8 text-purple-800">Cat<br/>Tax.</h1>
     <p class="text-2xl leading-snug max-w-xl mb-12">
       To view the cats of others, you must first post your own.
       One photo. One caption. No account.
     </p>
 
     <form id="pay-form" action="/pay" method="post" enctype="multipart/form-data"
-          class="max-w-xl space-y-6 border-t border-black pt-8">
-      <div class="grid grid-cols-[120px_1fr] gap-4 items-baseline border-b border-black pb-4">
+          class="max-w-xl space-y-6 border-t border-purple-400 pt-8">
+      <div class="grid grid-cols-[120px_1fr] gap-4 items-baseline border-b border-purple-300 pb-4">
         <label for="photo" class="mono text-xs tracking-widest uppercase">Photo</label>
         <label for="photo" class="cursor-pointer">
-          <span id="photo-label" class="text-stone-500 text-sm underline underline-offset-4 hover:text-black">click to select file (jpg, png, webp — ≤ 8 MB)</span>
+          <span id="photo-label" class="text-purple-400 text-sm underline underline-offset-4 hover:text-fuchsia-600">click to select file (jpg, png, webp — ≤ 8 MB)</span>
         </label>
         <input id="photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required />
       </div>
-      <div class="grid grid-cols-[120px_1fr] gap-4 items-baseline border-b border-black pb-4">
+      <div class="grid grid-cols-[120px_1fr] gap-4 items-baseline border-b border-purple-300 pb-4">
         <label for="caption" class="mono text-xs tracking-widest uppercase">Caption</label>
         <input id="caption" name="caption" type="text" maxlength="120" required
-               class="w-full bg-transparent border-0 focus:outline-none text-lg"
+               class="w-full bg-transparent border-0 focus:outline-none text-lg placeholder-purple-300"
                placeholder="one line, ideally funny" />
       </div>
       <div class="pt-4 flex items-center gap-6">
         <button type="submit" id="submit-btn"
-                class="mono text-xs tracking-widest uppercase underline underline-offset-8 hover:no-underline disabled:opacity-40 disabled:no-underline">
+                class="mono text-xs tracking-widest uppercase underline underline-offset-8 text-fuchsia-700 hover:no-underline disabled:opacity-40 disabled:no-underline">
           → submit &nbsp; pay the tax
         </button>
-        <span id="error" class="mono text-xs text-red-600"></span>
+        <span id="error" class="mono text-xs text-pink-600"></span>
       </div>
     </form>
   </main>
 
-  <footer class="mono text-xs tracking-widest uppercase text-stone-500 flex justify-between">
+  <footer class="mono text-xs tracking-widest uppercase text-purple-400 flex justify-between">
     <span>no login required</span>
     <span id="cookie-state">cookie: paid=false</span>
   </footer>
@@ -62,8 +62,8 @@
   input.addEventListener('change', () => {
     if (input.files && input.files[0]) {
       label.textContent = input.files[0].name;
-      label.classList.remove('text-stone-500');
-      label.classList.add('text-black');
+      label.classList.remove('text-purple-400');
+      label.classList.add('text-fuchsia-700');
     }
   });
 
