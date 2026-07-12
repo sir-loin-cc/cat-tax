@@ -1,0 +1,14 @@
+{
+  "name": "cat-tax",
+  "dockerComposeFile": ["docker-compose.yml", "docker-compose.override.yml"],
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "overrideCommand": false,
+  "forwardPorts": [3917],
+  "portsAttributes": {
+    "3917": {
+      "label": "Dev Server",
+      "onAutoForward": "openPreview"
+    }
+  }
+}
