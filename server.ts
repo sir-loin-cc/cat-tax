@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { Database } from "bun:sqlite";
 import { randomUUID } from "node:crypto";
@@ -38,7 +38,7 @@ const EXT_BY_TYPE: Record<string, string> = {
   "image/webp": ".webp",
 };
 
-function identity(c: any): string {
+function identity(c: Context): string {
   let id = getCookie(c, "cid");
   if (!id) {
     id = randomUUID();
@@ -47,7 +47,7 @@ function identity(c: any): string {
   return id;
 }
 
-function paid(c: any): boolean {
+function paid(c: Context): boolean {
   return getCookie(c, "paid") === "1";
 }
 
