@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { Database } from "bun:sqlite";
 import { randomUUID } from "node:crypto";
@@ -38,7 +38,7 @@ const EXT_BY_TYPE: Record<string, string> = {
   "image/webp": ".webp",
 };
 
-function identity(c: any): string {
+function identity(c: Context): string {
   let id = getCookie(c, "cid");
   if (!id) {
     id = randomUUID();
@@ -47,7 +47,7 @@ function identity(c: any): string {
   return id;
 }
 
-function paid(c: any): boolean {
+function paid(c: Context): boolean {
   return getCookie(c, "paid") === "1";
 }
 
@@ -89,13 +89,17 @@ app.post("/pay", async (c) => {
 app.get("/api/cats", (c) => {
   if (!paid(c)) return c.json({ error: "tax unpaid" }, 402);
   const voter = identity(c);
-  const cats = db.query(`
+  const cats = db
+    .query(`
     SELECT c.id, c.filename, c.caption, c.created_at,
            (SELECT COUNT(*) FROM hearts h WHERE h.cat_id = c.id) AS hearts
     FROM cats c
     ORDER BY c.created_at DESC
-  `).all() as Array<{ id: number; filename: string; caption: string; created_at: number; hearts: number }>;
-  const hearted = (db.query("SELECT cat_id FROM hearts WHERE voter = ?").all(voter) as Array<{ cat_id: number }>).map(r => r.cat_id);
+  `)
+    .all() as Array<{ id: number; filename: string; caption: string; created_at: number; hearts: number }>;
+  const hearted = (db.query("SELECT cat_id FROM hearts WHERE voter = ?").all(voter) as Array<{ cat_id: number }>).map(
+    (r) => r.cat_id,
+  );
   return c.json({ cats, hearted });
 });
 

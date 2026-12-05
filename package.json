@@ -5,9 +5,17 @@
   "type": "module",
   "scripts": {
     "dev": "bun run --hot server.ts",
-    "start": "bun run server.ts"
+    "start": "bun run server.ts",
+    "lint": "oxlint --deny-warnings --report-unused-disable-directives-severity error",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "check": "bun run lint && bun run fmt:check"
   },
   "dependencies": {
     "hono": "^4.6.0"
+  },
+  "devDependencies": {
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0"
   }
 }
